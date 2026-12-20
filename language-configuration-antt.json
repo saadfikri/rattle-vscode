@@ -1,0 +1,49 @@
+{
+  "comments": {
+    "lineComment": "--"
+  },
+  "brackets": [
+    ["{", "}"],
+    ["[", "]"],
+    ["(", ")"],
+    ["{!", "!}"]
+  ],
+  "autoClosingPairs": [
+    { "open": "{", "close": "}" },
+    { "open": "[", "close": "]" },
+    { "open": "(", "close": ")" },
+    { "open": "\"", "close": "\"", "notIn": ["string"] },
+    { "open": "{!", "close": "!}" },
+    { "open": "\u27E6", "close": "\u27E7" },
+    { "open": "\u2983", "close": "\u2984" },
+    { "open": "\u27E8", "close": "\u27E9" }
+  ],
+  "surroundingPairs": [
+    ["{", "}"],
+    ["[", "]"],
+    ["(", ")"],
+    ["\"", "\""],
+    ["{!", "!}"],
+    ["\u27E6", "\u27E7"],
+    ["\u2983", "\u2984"],
+    ["\u27E8", "\u27E9"]
+  ],
+  "folding": {
+    "offSide": true,
+    "markers": {
+      "start": "\\b(where|do|section|namespace|mutual)\\b",
+      "end": "\\b(end)\\b"
+    }
+  },
+  "indentationRules": {
+    "increaseIndentPattern": "^.*(where|do|\\bof\\b|:=)\\s*$",
+    "decreaseIndentPattern": "^\\s*(end|\\||\\))\\s*$"
+  },
+  "wordPattern": "[a-zA-Z_][a-zA-Z0-9_']*|[?][a-zA-Z_][a-zA-Z0-9_']*",
+  "onEnterRules": [
+    {
+      "beforeText": "^\\s*---.*$",
+      "action": { "indent": "none", "appendText": "--- " }
+    }
+  ]
+}

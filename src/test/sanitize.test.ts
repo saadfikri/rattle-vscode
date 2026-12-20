@@ -1,5 +1,5 @@
 import * as assert from 'assert';
-import { stripAnsi, sanitizeOutputName, validateBuildFlags, mapSeverity } from '../sanitize';
+import { stripAnsi, sanitizeOutputName, validateBuildFlags, mapSeverity, isRattleLang } from '../sanitize';
 
 suite('stripAnsi', () => {
   test('returns text unchanged when no ANSI codes', () => {
@@ -56,9 +56,9 @@ suite('sanitizeOutputName', () => {
     assert.strictEqual(sanitizeOutputName('app.v2.rt'), 'app_v2');
   });
 
-  test('falls back to output for bare .rt filename', () => {
-    // path.basename('.rt', '.rt') returns '', fallback to 'output'
-    assert.strictEqual(sanitizeOutputName('.rt'), 'output');
+  test('handles bare .rt dotfile as _rt', () => {
+    // .rt is a dotfile, not a valid rattle source name — sanitized to _rt
+    assert.strictEqual(sanitizeOutputName('.rt'), '_rt');
   });
 
   test('falls back to output when all chars are stripped', () => {
@@ -72,6 +72,23 @@ suite('sanitizeOutputName', () => {
     const result = sanitizeOutputName('données.rt');
     assert.ok(!result.includes('é'));
     assert.ok(result.length > 0);
+  });
+
+  test('strips .antt extension', () => {
+    assert.strictEqual(sanitizeOutputName('proof.antt'), 'proof');
+  });
+
+  test('strips .antt extension with path', () => {
+    assert.strictEqual(sanitizeOutputName('/specs/nat_add.antt'), 'nat_add');
+  });
+
+  test('handles bare .antt dotfile as _antt', () => {
+    // .antt is a dotfile, not a valid antt source name — sanitized to _antt
+    assert.strictEqual(sanitizeOutputName('.antt'), '_antt');
+  });
+
+  test('leaves non-rt non-antt extension as-is', () => {
+    assert.strictEqual(sanitizeOutputName('notes.txt'), 'notes_txt');
   });
 });
 
@@ -104,6 +121,28 @@ suite('validateBuildFlags', () => {
       validateBuildFlags(['--debug', '', 42, '--verbose', '\0'] as unknown[]),
       ['--debug', '--verbose']
     );
+  });
+});
+
+suite('isRattleLang', () => {
+  test('accepts rattle', () => {
+    assert.strictEqual(isRattleLang('rattle'), true);
+  });
+
+  test('accepts antt', () => {
+    assert.strictEqual(isRattleLang('antt'), true);
+  });
+
+  test('rejects other languages', () => {
+    assert.strictEqual(isRattleLang('typescript'), false);
+    assert.strictEqual(isRattleLang('python'), false);
+    assert.strictEqual(isRattleLang(''), false);
+  });
+
+  test('rejects similar but wrong ids', () => {
+    assert.strictEqual(isRattleLang('Rattle'), false);
+    assert.strictEqual(isRattleLang('ANTT'), false);
+    assert.strictEqual(isRattleLang('rattle-mac'), false);
   });
 });
 

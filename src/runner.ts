@@ -3,14 +3,14 @@ import * as path from 'path';
 import { ChildProcess, spawn } from 'child_process';
 import { getConfig } from './config';
 import { updateStatusBar } from './statusBar';
-import { sanitizeOutputName } from './sanitize';
+import { sanitizeOutputName, isRattleLang } from './sanitize';
 
 let buildProc: ChildProcess | undefined;
 
 export function buildCurrentFile(): void {
   const editor = vscode.window.activeTextEditor;
-  if (!editor || editor.document.languageId !== 'rattle') {
-    vscode.window.showWarningMessage('No .rt file is open.');
+  if (!editor || !isRattleLang(editor.document.languageId)) {
+    vscode.window.showWarningMessage('No .rt or .antt file is open.');
     return;
   }
 
@@ -83,8 +83,8 @@ export function buildCurrentFile(): void {
 
 export function runCurrentFile(): void {
   const editor = vscode.window.activeTextEditor;
-  if (!editor || editor.document.languageId !== 'rattle') {
-    vscode.window.showWarningMessage('No .rt file is open.');
+  if (!editor || !isRattleLang(editor.document.languageId)) {
+    vscode.window.showWarningMessage('No .rt or .antt file is open.');
     return;
   }
 

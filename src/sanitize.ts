@@ -14,10 +14,25 @@ export function stripAnsi(text: string): string {
 }
 
 /**
- * Derive a safe output binary name from a .rt file path.
+ * Language IDs this extension handles.
+ */
+const RATTLE_LANG_IDS: ReadonlySet<string> = new Set(['rattle', 'antt']);
+
+/**
+ * Check if a VS Code languageId belongs to Rattle (.rt or .antt).
+ */
+export function isRattleLang(languageId: string): boolean {
+  return RATTLE_LANG_IDS.has(languageId);
+}
+
+/**
+ * Derive a safe output binary name from a .rt or .antt file path.
  */
 export function sanitizeOutputName(filePath: string): string {
-  return path.basename(filePath, '.rt').replace(/[^a-zA-Z0-9_-]/g, '_') || 'output';
+  const base = path.basename(filePath);
+  const match = base.match(/^(.+)\.(rt|antt)$/);
+  const stem = match?.[1] ?? base;
+  return stem.replace(/[^a-zA-Z0-9_-]/g, '_') || 'output';
 }
 
 /**

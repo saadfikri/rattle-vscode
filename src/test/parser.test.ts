@@ -124,4 +124,35 @@ suite('parseErrors', () => {
     assert.strictEqual(errors.length, 1);
     assert.strictEqual(errors[0]!.message, 'msg');
   });
+
+  test('parses .antt file errors', () => {
+    const stderr = 'specs/nat.antt:12:4: error[E0042]: type mismatch in proof\n';
+    const errors = parseErrors(stderr);
+    assert.strictEqual(errors.length, 1);
+    assert.strictEqual(errors[0]!.file, 'specs/nat.antt');
+    assert.strictEqual(errors[0]!.line, 12);
+    assert.strictEqual(errors[0]!.column, 4);
+    assert.strictEqual(errors[0]!.severity, 'error');
+    assert.strictEqual(errors[0]!.code, 'E0042');
+  });
+
+  test('parses .antt no-column format', () => {
+    const stderr = 'proofs/add_comm.antt:7: warning: unused hypothesis\n';
+    const errors = parseErrors(stderr);
+    assert.strictEqual(errors.length, 1);
+    assert.strictEqual(errors[0]!.file, 'proofs/add_comm.antt');
+    assert.strictEqual(errors[0]!.column, 1);
+    assert.strictEqual(errors[0]!.severity, 'warning');
+  });
+
+  test('parses mixed .rt and .antt errors', () => {
+    const stderr = [
+      'main.rt:1:1: error: type error',
+      'specs/nat.antt:5:3: warning: unused lemma',
+    ].join('\n');
+    const errors = parseErrors(stderr);
+    assert.strictEqual(errors.length, 2);
+    assert.strictEqual(errors[0]!.file, 'main.rt');
+    assert.strictEqual(errors[1]!.file, 'specs/nat.antt');
+  });
 });

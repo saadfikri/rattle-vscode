@@ -12,9 +12,9 @@ export interface ParsedError {
 // Regex patterns for Rattle compiler output (tried in order)
 const ERROR_PATTERNS = [
   // file:line:col: severity[CODE]: message (code bracket optional)
-  /^(.+\.rt):(\d+):(\d+):\s*(error|warning|note)(?:\[(\w+)\])?\s*:\s*(.+)$/,
+  /^(.+\.(?:rt|antt)):(\d+):(\d+):\s*(error|warning|note)(?:\[(\w+)\])?\s*:\s*(.+)$/,
   // file:line: severity: message (no column)
-  /^(.+\.rt):(\d+):\s*(error|warning|note):\s*(.+)$/,
+  /^(.+\.(?:rt|antt)):(\d+):\s*(error|warning|note):\s*(.+)$/,
 ] as const;
 
 export function parseErrors(stderr: string): ParsedError[] {

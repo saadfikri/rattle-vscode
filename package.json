@@ -1,7 +1,7 @@
 {
   "name": "rattle-mac",
   "displayName": "Rattle (rattle-mac)",
-  "description": "Rattle language support for macOS Apple Silicon. Syntax highlighting, diagnostics, build & run integration with rattle-mac.",
+  "description": "Rattle language support for macOS Apple Silicon. Syntax highlighting for .rt and .antt files, diagnostics, build & run integration with rattle-mac.",
   "version": "0.1.1",
   "publisher": "saadfikri",
   "license": "Apache-2.0",
@@ -27,11 +27,13 @@
   ],
   "keywords": [
     "rattle",
+    "antt",
     "formal verification",
     "dependent types",
     "apple silicon",
     "macos",
-    "contracts"
+    "contracts",
+    "proof assistant"
   ],
   "extensionKind": [
     "workspace"
@@ -59,6 +61,18 @@
           ".rt"
         ],
         "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "antt",
+        "aliases": [
+          "AnTT",
+          "antt",
+          "Rattle AnTT"
+        ],
+        "extensions": [
+          ".antt"
+        ],
+        "configuration": "./language-configuration-antt.json"
       }
     ],
     "grammars": [
@@ -66,12 +80,21 @@
         "language": "rattle",
         "scopeName": "source.rattle",
         "path": "./syntaxes/rattle.tmLanguage.json"
+      },
+      {
+        "language": "antt",
+        "scopeName": "source.antt",
+        "path": "./syntaxes/antt.tmLanguage.json"
       }
     ],
     "snippets": [
       {
         "language": "rattle",
         "path": "./snippets/rattle.json"
+      },
+      {
+        "language": "antt",
+        "path": "./snippets/antt.json"
       }
     ],
     "commands": [
@@ -93,12 +116,12 @@
         "command": "rattle-mac.build",
         "key": "ctrl+shift+b",
         "mac": "cmd+shift+b",
-        "when": "editorLangId == rattle"
+        "when": "editorLangId == rattle || editorLangId == antt"
       },
       {
         "command": "rattle-mac.run",
         "key": "f5",
-        "when": "editorLangId == rattle && !inDebugMode"
+        "when": "(editorLangId == rattle || editorLangId == antt) && !inDebugMode"
       }
     ],
     "configuration": {
@@ -138,7 +161,7 @@
           "${workspaceFolder}"
         ],
         "pattern": {
-          "regexp": "^(.+\\.rt):(\\d+):(\\d+):\\s*(error|warning|note)(?:\\[(\\w+)\\])?\\s*:\\s*(.+)$",
+          "regexp": "^(.+\\.(?:rt|antt)):(\\d+):(\\d+):\\s*(error|warning|note)(?:\\[(\\w+)\\])?\\s*:\\s*(.+)$",
           "file": 1,
           "line": 2,
           "column": 3,
@@ -165,7 +188,7 @@
           },
           "file": {
             "type": "string",
-            "description": "The .rt file to build or run."
+            "description": "The .rt or .antt file to build or run."
           }
         }
       }

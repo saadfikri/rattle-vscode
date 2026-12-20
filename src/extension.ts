@@ -4,6 +4,7 @@ import { createDiagnosticCollection, validateDocument, clearDiagnostics, dispose
 import { buildCurrentFile, runCurrentFile, dispose as disposeRunner } from './runner';
 import { runDoctor, dispose as disposeDoctor } from './doctor';
 import { createStatusBar, updateStatusBar, dispose as disposeStatusBar } from './statusBar';
+import { isRattleLang } from './sanitize';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   // Status bar
@@ -30,10 +31,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     vscode.commands.registerCommand('rattle-mac.doctor', runDoctor)
   );
 
-  // Validate on save (only .rt files)
+  // Validate on save (.rt and .antt files)
   context.subscriptions.push(
     vscode.workspace.onDidSaveTextDocument((doc) => {
-      if (doc.languageId !== 'rattle') { return; }
+      if (!isRattleLang(doc.languageId)) { return; }
       const cfg = getConfig();
       if (cfg.validateOnSave && cfg.binaryPath) {
         validateDocument(doc);
@@ -44,7 +45,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   // Clear diagnostics when file is closed
   context.subscriptions.push(
     vscode.workspace.onDidCloseTextDocument((doc) => {
-      if (doc.languageId === 'rattle') {
+      if (isRattleLang(doc.languageId)) {
         clearDiagnostics(doc.uri);
       }
     })

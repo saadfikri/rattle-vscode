@@ -3,7 +3,7 @@ import * as os from 'os';
 import { ChildProcess, spawn } from 'child_process';
 import { getConfig } from './config';
 import { parseErrors } from './parser';
-import { mapSeverity } from './sanitize';
+import { mapSeverity, isRattleLang } from './sanitize';
 
 let diagnosticCollection: vscode.DiagnosticCollection;
 const debounceTimers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -27,7 +27,7 @@ export function createDiagnosticCollection(): vscode.DiagnosticCollection {
 }
 
 export function validateDocument(document: vscode.TextDocument): void {
-  if (document.languageId !== 'rattle') {
+  if (!isRattleLang(document.languageId)) {
     return;
   }
 
