@@ -1,0 +1,12 @@
+.git
+.github
+.vscode
+src
+node_modules
+out/test
+*.ts
+!**/*.d.ts
+tsconfig.json
+tsconfig.test.json
+.eslintrc.json
+.DS_Store

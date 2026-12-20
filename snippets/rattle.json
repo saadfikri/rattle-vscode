@@ -1,0 +1,105 @@
+{
+  "Main Function": {
+    "prefix": "fn main",
+    "body": [
+      "fn main() -> u8 {",
+      "    $0",
+      "    0",
+      "}"
+    ],
+    "description": "Main function returning u8 exit code"
+  },
+  "Function with Contracts": {
+    "prefix": "fnc",
+    "body": [
+      "fn ${1:name}(${2:params}) -> ${3:ReturnType}",
+      "    requires { ${4:precondition} }",
+      "    ensures { ${5:postcondition} }",
+      "{",
+      "    $0",
+      "}"
+    ],
+    "description": "Function with requires/ensures contracts"
+  },
+  "Function": {
+    "prefix": "fn",
+    "body": [
+      "fn ${1:name}(${2:params}) -> ${3:ReturnType} {",
+      "    $0",
+      "}"
+    ],
+    "description": "Function definition"
+  },
+  "Requires": {
+    "prefix": "req",
+    "body": "requires { $0 }",
+    "description": "Precondition contract"
+  },
+  "Ensures": {
+    "prefix": "ens",
+    "body": "ensures { $0 }",
+    "description": "Postcondition contract"
+  },
+  "Proof Block": {
+    "prefix": "proof",
+    "body": [
+      "proof {",
+      "    $0",
+      "}"
+    ],
+    "description": "Proof block"
+  },
+  "Prove Macro": {
+    "prefix": "prove",
+    "body": "prove!(${1:proposition});",
+    "description": "Proof assertion macro"
+  },
+  "Ghost Field": {
+    "prefix": "ghost",
+    "body": "ghost ${1:name}: { ${2:proposition} },",
+    "description": "Ghost field with invariant"
+  },
+  "Struct": {
+    "prefix": "struct",
+    "body": [
+      "#[derive(${1:Drop})]",
+      "struct ${2:Name} {",
+      "    ${3:field}: ${4:Type},",
+      "}"
+    ],
+    "description": "Struct with derive"
+  },
+  "Impl Block": {
+    "prefix": "impl",
+    "body": [
+      "impl ${1:Type} {",
+      "    $0",
+      "}"
+    ],
+    "description": "Implementation block"
+  },
+  "Trait": {
+    "prefix": "trait",
+    "body": [
+      "trait ${1:Name} {",
+      "    $0",
+      "}"
+    ],
+    "description": "Trait definition"
+  },
+  "Total Attribute": {
+    "prefix": "total",
+    "body": "#[total]",
+    "description": "Mark function as total (no panic, always terminates)"
+  },
+  "Never Panics Attribute": {
+    "prefix": "never_panics",
+    "body": "#[never_panics]",
+    "description": "Mark function as never panicking"
+  },
+  "Dialect Declaration": {
+    "prefix": "dialect",
+    "body": "#![dialect(${1|Rust|})]",
+    "description": "Dialect declaration (e.g. Rust mode)"
+  }
+}

@@ -1,0 +1,348 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Rattle",
+  "scopeName": "source.rattle",
+  "fileTypes": ["rt"],
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#attributes" },
+    { "include": "#strings" },
+    { "include": "#characters" },
+    { "include": "#contracts" },
+    { "include": "#keywords" },
+    { "include": "#constants" },
+    { "include": "#types" },
+    { "include": "#functions" },
+    { "include": "#macros" },
+    { "include": "#numbers" },
+    { "include": "#operators" },
+    { "include": "#lifetimes" },
+    { "include": "#variables" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.documentation.rattle",
+          "match": "///.*$"
+        },
+        {
+          "name": "comment.line.documentation.inner.rattle",
+          "match": "//!.*$"
+        },
+        {
+          "name": "comment.line.double-slash.rattle",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.documentation.rattle",
+          "begin": "/\\*\\*(?!/)",
+          "end": "\\*/",
+          "patterns": [{ "include": "#comments" }]
+        },
+        {
+          "name": "comment.block.rattle",
+          "begin": "/\\*",
+          "end": "\\*/",
+          "patterns": [{ "include": "#comments" }]
+        }
+      ]
+    },
+    "attributes": {
+      "patterns": [
+        {
+          "name": "meta.attribute.inner.rattle",
+          "match": "#!\\[(\\w+)(?:\\(([^)]*)\\))?\\]",
+          "captures": {
+            "1": { "name": "entity.other.attribute-name.rattle" },
+            "2": { "name": "string.unquoted.attribute-value.rattle" }
+          }
+        },
+        {
+          "name": "meta.attribute.rattle",
+          "match": "#\\[(\\w+)(?:\\(([^)]*)\\))?\\]",
+          "captures": {
+            "1": { "name": "entity.other.attribute-name.rattle" },
+            "2": { "name": "string.unquoted.attribute-value.rattle" }
+          }
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.raw.rattle",
+          "begin": "r####\"",
+          "end": "\"####"
+        },
+        {
+          "name": "string.quoted.double.raw.rattle",
+          "begin": "r###\"",
+          "end": "\"###"
+        },
+        {
+          "name": "string.quoted.double.raw.rattle",
+          "begin": "r##\"",
+          "end": "\"##"
+        },
+        {
+          "name": "string.quoted.double.raw.rattle",
+          "begin": "r#\"",
+          "end": "\"#"
+        },
+        {
+          "name": "string.quoted.double.raw.rattle",
+          "begin": "r\"",
+          "end": "\"",
+          "patterns": []
+        },
+        {
+          "name": "string.quoted.byte.rattle",
+          "begin": "b\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.rattle",
+              "match": "\\\\(x[0-9a-fA-F]{2}|n|r|t|\\\\|0|'|\")"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.double.rattle",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.rattle",
+              "match": "\\\\(x[0-9a-fA-F]{2}|u\\{[0-9a-fA-F]+\\}|n|r|t|\\\\|0|'|\")"
+            }
+          ]
+        }
+      ]
+    },
+    "characters": {
+      "patterns": [
+        {
+          "name": "string.quoted.single.rattle",
+          "match": "'(?:[^'\\\\]|\\\\(?:x[0-9a-fA-F]{2}|u\\{[0-9a-fA-F]+\\}|n|r|t|\\\\|0|'))'"
+        }
+      ]
+    },
+    "contracts": {
+      "patterns": [
+        {
+          "name": "keyword.contract.requires.rattle",
+          "match": "\\b(requires)\\b"
+        },
+        {
+          "name": "keyword.contract.ensures.rattle",
+          "match": "\\b(ensures)\\b"
+        },
+        {
+          "name": "keyword.contract.panics-only-if.rattle",
+          "match": "\\b(panics_only_if)\\b"
+        },
+        {
+          "name": "keyword.contract.rattle",
+          "match": "\\b(suffices|always|total_if)\\b"
+        },
+        {
+          "name": "variable.language.result.rattle",
+          "match": "\\b(result)\\b(?=\\s*[=!<>])"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.rattle",
+          "match": "\\b(if|else|while|for|loop|match|return|break|continue|in|yield|await)\\b"
+        },
+        {
+          "name": "keyword.other.rattle",
+          "match": "\\b(fn|let|mut|pub|const|static|struct|enum|impl|trait|type|use|mod|crate|extern|where|as|move|ref|dyn|async|unsafe)\\b"
+        },
+        {
+          "name": "keyword.proof.rattle",
+          "match": "\\b(ghost|proof|logic|level|do|finally)\\b"
+        },
+        {
+          "name": "keyword.function.modifier.rattle",
+          "match": "\\b(safe|final|asm)(?=\\s+fn)\\b"
+        },
+        {
+          "name": "keyword.other.self.rattle",
+          "match": "\\b(self|Self|super)\\b"
+        },
+        {
+          "name": "keyword.operator.rattle",
+          "match": "\\b(sizeof|typeof)\\b"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "name": "storage.type.numeric.rattle",
+          "match": "\\b(u8|u16|u32|u64|u128|usize|i8|i16|i32|i64|i128|isize|f32|f64)\\b"
+        },
+        {
+          "name": "storage.type.boolean.rattle",
+          "match": "\\b(bool)\\b"
+        },
+        {
+          "name": "storage.type.string.rattle",
+          "match": "\\b(str|char)\\b"
+        },
+        {
+          "name": "storage.type.never.rattle",
+          "match": "\\b(never)\\b"
+        },
+        {
+          "name": "support.type.rattle",
+          "match": "\\b(Option|Result|Vec|Box|String|HashMap|HashSet|Rc|Arc|Cell|RefCell|Mutex|Copy|Drop|Clone|Debug|Display|Default|Iterator|IntoIterator|From|Into|TryFrom|TryInto|Eq|PartialEq|Ord|PartialOrd|Hash|Fn|FnMut|FnOnce|Send|Sync|Sized|Unpin|ExitCode)\\b"
+        },
+        {
+          "name": "entity.name.type.rattle",
+          "match": "\\b([A-Z][A-Za-z0-9_]*)\\b"
+        }
+      ]
+    },
+    "functions": {
+      "patterns": [
+        {
+          "name": "meta.function.definition.rattle",
+          "match": "\\b(fn)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
+          "captures": {
+            "1": { "name": "keyword.other.rattle" },
+            "2": { "name": "entity.name.function.rattle" }
+          }
+        },
+        {
+          "name": "entity.name.function.call.rattle",
+          "match": "\\b([a-z_][a-zA-Z0-9_]*)\\s*(?=\\()"
+        }
+      ]
+    },
+    "macros": {
+      "patterns": [
+        {
+          "name": "support.function.macro.rattle",
+          "match": "\\b([a-z_][a-zA-Z0-9_]*)\\s*!"
+        }
+      ]
+    },
+    "constants": {
+      "patterns": [
+        {
+          "name": "constant.language.boolean.rattle",
+          "match": "\\b(true|false)\\b"
+        },
+        {
+          "name": "constant.language.rattle",
+          "match": "\\b(None|Some)\\b"
+        },
+        {
+          "name": "constant.language.rattle",
+          "match": "\\b(usize_bits)\\b"
+        },
+        {
+          "name": "constant.other.caps.rattle",
+          "match": "\\b([A-Z][A-Z0-9_]{2,})\\b"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.rattle",
+          "match": "\\b0x[0-9a-fA-F_]+(?:u8|u16|u32|u64|u128|usize|i8|i16|i32|i64|i128|isize)?\\b"
+        },
+        {
+          "name": "constant.numeric.binary.rattle",
+          "match": "\\b0b[01_]+(?:u8|u16|u32|u64|u128|usize|i8|i16|i32|i64|i128|isize)?\\b"
+        },
+        {
+          "name": "constant.numeric.octal.rattle",
+          "match": "\\b0o[0-7_]+(?:u8|u16|u32|u64|u128|usize|i8|i16|i32|i64|i128|isize)?\\b"
+        },
+        {
+          "name": "constant.numeric.float.rattle",
+          "match": "\\b[0-9][0-9_]*\\.[0-9][0-9_]*(?:[eE][+-]?[0-9_]+)?(?:f32|f64)?\\b"
+        },
+        {
+          "name": "constant.numeric.integer.rattle",
+          "match": "\\b[0-9][0-9_]*(?:u8|u16|u32|u64|u128|usize|i8|i16|i32|i64|i128|isize)?\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.arrow.rattle",
+          "match": "->"
+        },
+        {
+          "name": "keyword.operator.fat-arrow.rattle",
+          "match": "=>"
+        },
+        {
+          "name": "keyword.operator.comparison.rattle",
+          "match": "==|!=|<=|>=|<|>"
+        },
+        {
+          "name": "keyword.operator.logical.rattle",
+          "match": "&&|\\|\\||!"
+        },
+        {
+          "name": "keyword.operator.assignment.rattle",
+          "match": "\\+=|-=|\\*=|/=|%=|&=|\\|=|\\^=|<<=|>>=|="
+        },
+        {
+          "name": "keyword.operator.arithmetic.rattle",
+          "match": "\\+|-|\\*|/|%|\\^"
+        },
+        {
+          "name": "keyword.operator.unicode.rattle",
+          "match": "≡|≢|×|∷|\\+\\+"
+        },
+        {
+          "name": "keyword.operator.borrow.rattle",
+          "match": "&(?:mut)?\\b"
+        },
+        {
+          "name": "keyword.operator.namespace.rattle",
+          "match": "::"
+        },
+        {
+          "name": "keyword.operator.range.rattle",
+          "match": "\\.\\.=|\\.\\.\\.|\\.\\."
+        },
+        {
+          "name": "keyword.operator.temporal.rattle",
+          "match": "\\.(old|new)\\b"
+        },
+        {
+          "name": "keyword.operator.path.rattle",
+          "match": "\\."
+        }
+      ]
+    },
+    "lifetimes": {
+      "patterns": [
+        {
+          "name": "storage.modifier.lifetime.rattle",
+          "match": "'[a-zA-Z_][a-zA-Z0-9_]*"
+        }
+      ]
+    },
+    "variables": {
+      "patterns": [
+        {
+          "name": "variable.other.rattle",
+          "match": "\\b[a-z_][a-zA-Z0-9_]*\\b"
+        }
+      ]
+    }
+  }
+}

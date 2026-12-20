@@ -1,0 +1,194 @@
+{
+  "name": "rattle-mac",
+  "displayName": "Rattle (rattle-mac)",
+  "description": "Rattle language support for macOS Apple Silicon. Syntax highlighting, diagnostics, build & run integration with rattle-mac.",
+  "version": "0.1.1",
+  "publisher": "saadfikri",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/saadfikri/rattle-vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/saadfikri/rattle-vscode/issues"
+  },
+  "galleryBanner": {
+    "color": "#1a1a2e",
+    "theme": "dark"
+  },
+  "icon": "icon.png",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Linters"
+  ],
+  "keywords": [
+    "rattle",
+    "formal verification",
+    "dependent types",
+    "apple silicon",
+    "macos",
+    "contracts"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "restrictedConfigurations": [
+        "rattle-mac.path",
+        "rattle-mac.buildFlags"
+      ]
+    }
+  },
+  "activationEvents": [],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "rattle",
+        "aliases": [
+          "Rattle",
+          "rattle"
+        ],
+        "extensions": [
+          ".rt"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "rattle",
+        "scopeName": "source.rattle",
+        "path": "./syntaxes/rattle.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "rattle",
+        "path": "./snippets/rattle.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "rattle-mac.build",
+        "title": "Rattle: Build Current File"
+      },
+      {
+        "command": "rattle-mac.run",
+        "title": "Rattle: Run Current File"
+      },
+      {
+        "command": "rattle-mac.doctor",
+        "title": "Rattle: Doctor"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "rattle-mac.build",
+        "key": "ctrl+shift+b",
+        "mac": "cmd+shift+b",
+        "when": "editorLangId == rattle"
+      },
+      {
+        "command": "rattle-mac.run",
+        "key": "f5",
+        "when": "editorLangId == rattle && !inDebugMode"
+      }
+    ],
+    "configuration": {
+      "title": "Rattle (rattle-mac)",
+      "properties": {
+        "rattle-mac.path": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the rattle-mac binary. Leave empty for auto-detection."
+        },
+        "rattle-mac.validateOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run rattle type-checking on save and show inline diagnostics."
+        },
+        "rattle-mac.buildFlags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Extra flags to pass to rattle-mac build."
+        },
+        "rattle-mac.showBuildTime": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show build time in the status bar after compilation."
+        }
+      }
+    },
+    "problemMatchers": [
+      {
+        "name": "rattle",
+        "owner": "rattle",
+        "fileLocation": [
+          "autoDetect",
+          "${workspaceFolder}"
+        ],
+        "pattern": {
+          "regexp": "^(.+\\.rt):(\\d+):(\\d+):\\s*(error|warning|note)(?:\\[(\\w+)\\])?\\s*:\\s*(.+)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      }
+    ],
+    "taskDefinitions": [
+      {
+        "type": "rattle-mac",
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "type": "string",
+            "enum": [
+              "build",
+              "run"
+            ],
+            "description": "The rattle-mac command to run."
+          },
+          "file": {
+            "type": "string",
+            "description": "The .rt file to build or run."
+          }
+        }
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "compile:test": "tsc -p tsconfig.test.json",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts --ignore-pattern 'src/test/**'",
+    "test": "npm run compile && npm run compile:test && mocha --ui tdd out/test/**/*.test.js",
+    "package": "vsce package --no-dependencies",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "@vscode/vsce": "^3.0.0",
+    "eslint": "^8.56.0",
+    "mocha": "^12.0.3",
+    "typescript": "^5.3.0"
+  }
+}
