@@ -2,7 +2,7 @@
   "name": "rattle-mac",
   "displayName": "Rattle (rattle-mac)",
   "description": "Rattle language support for macOS Apple Silicon. Syntax highlighting for .rt and .antt files, diagnostics, build & run integration with rattle-mac.",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "publisher": "saadfikri",
   "license": "Apache-2.0",
   "repository": {
