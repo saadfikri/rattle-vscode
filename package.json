@@ -2,7 +2,7 @@
   "name": "rattle-mac",
   "displayName": "Rattle (rattle-mac)",
   "description": "Rattle language support for macOS Apple Silicon. Syntax highlighting for .rt and .antt files, diagnostics, build & run integration with rattle-mac.",
-  "version": "0.1.4",
+  "version": "0.1.6",
   "publisher": "saadfikri",
   "license": "Apache-2.0",
   "repository": {
@@ -23,7 +23,8 @@
   "categories": [
     "Programming Languages",
     "Snippets",
-    "Linters"
+    "Linters",
+    "Formatters"
   ],
   "keywords": [
     "rattle",
@@ -154,7 +155,18 @@
           "type": "boolean",
           "default": true,
           "description": "Show ▶ Run and ⚙ Build buttons above fn main() in .rt files."
+        },
+        "rattle-mac.fmtPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the rattle-fmt binary. Leave empty for auto-detection (checks ~/.local/bin, PATH, /usr/local/bin)."
         }
+      }
+    },
+    "configurationDefaults": {
+      "[rattle]": {
+        "editor.defaultFormatter": "saadfikri.rattle-mac",
+        "editor.formatOnSave": true
       }
     },
     "problemMatchers": [

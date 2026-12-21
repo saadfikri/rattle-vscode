@@ -5,6 +5,7 @@ import { buildCurrentFile, runCurrentFile, dispose as disposeRunner } from './ru
 import { runDoctor, dispose as disposeDoctor } from './doctor';
 import { createStatusBar, updateStatusBar, createRunButton, showRunButton, hideRunButton, dispose as disposeStatusBar } from './statusBar';
 import { RattleCodeLensProvider } from './codelens';
+import { RattleFormatter, dispose as disposeFormatter } from './formatter';
 import { isRattleLang } from './sanitize';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
@@ -33,6 +34,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     vscode.languages.registerCodeLensProvider(
       { language: 'rattle' },
       new RattleCodeLensProvider()
+    )
+  );
+
+  // Formatter: rattle-fmt --stdin on Format Document / format-on-save
+  context.subscriptions.push(
+    vscode.languages.registerDocumentFormattingEditProvider(
+      { language: 'rattle' },
+      new RattleFormatter()
     )
   );
 
@@ -97,4 +106,5 @@ export function deactivate(): void {
   disposeRunner();
   disposeDoctor();
   disposeStatusBar();
+  disposeFormatter();
 }

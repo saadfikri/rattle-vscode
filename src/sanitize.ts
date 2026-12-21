@@ -1,6 +1,8 @@
 // Pure utility functions — no vscode dependency, fully testable.
 
 import * as path from 'path';
+import * as fs from 'fs';
+import { execFileSync } from 'child_process';
 
 /**
  * Remove ANSI escape sequences from text.
@@ -49,6 +51,38 @@ export function validateBuildFlags(raw: unknown[]): string[] {
  */
 export function isMainFn(lineText: string): boolean {
   return /^\s*fn\s+main\s*\(/.test(lineText);
+}
+
+/**
+ * Locate the rattle-fmt binary.
+ * fmtPathSetting: value of the rattle-mac.fmtPath user setting (may be empty).
+ * Returns the absolute path or null if not found.
+ */
+export function detectFmtBinary(fmtPathSetting: string): string | null {
+  if (fmtPathSetting && fs.existsSync(fmtPathSetting)) {
+    return fmtPathSetting;
+  }
+
+  const home = process.env['HOME'] || '';
+  const candidates = [
+    path.join(home, '.local', 'bin', 'rattle-fmt'),  // pipx (macOS/Linux)
+    '/usr/local/bin/rattle-fmt',
+    '/opt/homebrew/bin/rattle-fmt',
+    '/usr/bin/rattle-fmt',
+  ];
+  for (const p of candidates) {
+    if (p && fs.existsSync(p)) { return p; }
+  }
+
+  try {
+    const result = execFileSync('which', ['rattle-fmt'], { encoding: 'utf-8', timeout: 3000 }) as string;
+    const resolved = result.trim();
+    if (resolved && fs.existsSync(resolved)) { return resolved; }
+  } catch {
+    // not in PATH
+  }
+
+  return null;
 }
 
 /**

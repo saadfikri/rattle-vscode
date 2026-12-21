@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2 (2026-12-20)
+
+- Full `.antt` file support (specs and proofs)
+- TextMate grammar for AnTT syntax (tactics, holes, unicode operators, dependent types)
+- 20 AnTT snippets (data, record, theorem, lemma, calc, etc.)
+- All commands and keybindings now work on both `.rt` and `.antt` files
+- Error parsing and diagnostics for `.antt` files
+- 50 tests passing
+
 ## 0.1.0 (2026-12-20)
 
 Initial release.
