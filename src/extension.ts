@@ -3,13 +3,38 @@ import { getConfig, detectBinary, resetCache, showNotFoundWarning } from './conf
 import { createDiagnosticCollection, validateDocument, clearDiagnostics, dispose as disposeDiagnostics } from './diagnostics';
 import { buildCurrentFile, runCurrentFile, dispose as disposeRunner } from './runner';
 import { runDoctor, dispose as disposeDoctor } from './doctor';
-import { createStatusBar, updateStatusBar, dispose as disposeStatusBar } from './statusBar';
+import { createStatusBar, updateStatusBar, createRunButton, showRunButton, hideRunButton, dispose as disposeStatusBar } from './statusBar';
+import { RattleCodeLensProvider } from './codelens';
 import { isRattleLang } from './sanitize';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   // Status bar
   const statusBar = createStatusBar();
   context.subscriptions.push(statusBar);
+
+  // Run button in status bar (visible only when a .rt file is active)
+  const runButton = createRunButton();
+  context.subscriptions.push(runButton);
+
+  function updateRunButtonVisibility(editor: vscode.TextEditor | undefined): void {
+    if (editor && isRattleLang(editor.document.languageId)) {
+      showRunButton();
+    } else {
+      hideRunButton();
+    }
+  }
+  updateRunButtonVisibility(vscode.window.activeTextEditor);
+  context.subscriptions.push(
+    vscode.window.onDidChangeActiveTextEditor(updateRunButtonVisibility)
+  );
+
+  // CodeLens: ▶ Run / ⚙ Build above fn main()
+  context.subscriptions.push(
+    vscode.languages.registerCodeLensProvider(
+      { language: 'rattle' },
+      new RattleCodeLensProvider()
+    )
+  );
 
   // Diagnostics
   const diagnostics = createDiagnosticCollection();

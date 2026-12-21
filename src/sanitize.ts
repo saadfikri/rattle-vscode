@@ -45,6 +45,13 @@ export function validateBuildFlags(raw: unknown[]): string[] {
 }
 
 /**
+ * Returns true if the line is a Rattle main function declaration.
+ */
+export function isMainFn(lineText: string): boolean {
+  return /^\s*fn\s+main\s*\(/.test(lineText);
+}
+
+/**
  * Map compiler severity to a normalized severity string.
  */
 export function mapSeverity(s: string): 'error' | 'warning' | 'info' {

@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 
 let statusBarItem: vscode.StatusBarItem;
+let runButton: vscode.StatusBarItem | undefined;
 let resetTimer: ReturnType<typeof setTimeout> | undefined;
 
 export function createStatusBar(): vscode.StatusBarItem {
@@ -63,6 +64,22 @@ export function updateStatusBar(
   }
 }
 
+export function createRunButton(): vscode.StatusBarItem {
+  runButton = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 99);
+  runButton.text = '$(play) Run';
+  runButton.command = 'rattle-mac.run';
+  runButton.tooltip = 'Run current Rattle file (F5)';
+  return runButton;
+}
+
+export function showRunButton(): void {
+  runButton?.show();
+}
+
+export function hideRunButton(): void {
+  runButton?.hide();
+}
+
 export function dispose(): void {
   if (resetTimer) {
     clearTimeout(resetTimer);
@@ -71,5 +88,9 @@ export function dispose(): void {
   if (statusBarItem) {
     statusBarItem.dispose();
     statusBarItem = undefined!;
+  }
+  if (runButton) {
+    runButton.dispose();
+    runButton = undefined;
   }
 }

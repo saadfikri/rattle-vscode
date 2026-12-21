@@ -2,7 +2,7 @@
   "name": "rattle-mac",
   "displayName": "Rattle (rattle-mac)",
   "description": "Rattle language support for macOS Apple Silicon. Syntax highlighting for .rt and .antt files, diagnostics, build & run integration with rattle-mac.",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "publisher": "saadfikri",
   "license": "Apache-2.0",
   "repository": {
@@ -149,6 +149,11 @@
           "type": "boolean",
           "default": true,
           "description": "Show build time in the status bar after compilation."
+        },
+        "rattle-mac.codeLens": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show ▶ Run and ⚙ Build buttons above fn main() in .rt files."
         }
       }
     },
