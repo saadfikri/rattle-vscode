@@ -2,7 +2,7 @@
   "name": "rattle-mac",
   "displayName": "Rattle (rattle-mac)",
   "description": "Rattle language support: syntax highlighting, diagnostics, LSP integration, build & run for .rt and .antt files.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": "saadfikri",
   "license": "Apache-2.0",
   "repository": {
