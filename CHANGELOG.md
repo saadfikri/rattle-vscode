@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0 (2026-12-23)
+
+- **Language Server Protocol (LSP) integration** via [rattle-lsp](https://github.com/saadfikri/rattle-lsp) (opt-in)
+  - Go to Definition, Find References, Rename Symbol
+  - Hover documentation, Signature Help
+  - Document Symbols, Workspace Symbols
+  - Semantic Tokens, Inlay Hints
+  - Code Actions, Selection Range, Document Highlight, Folding Ranges
+  - LSP takes over diagnostics and formatting when active
+- **Cross-platform support** — macOS (Apple Silicon + Intel), Linux, and Windows
+  - Platform-aware binary detection (Homebrew, pipx, PATH, Windows registry paths)
+  - Windows `.exe` handling throughout
+- New settings: `rattle-mac.lsp.enabled`, `rattle-mac.lsp.path`
+
 ## 0.1.2 (2026-12-20)
 
 - Full `.antt` file support (specs and proofs)
