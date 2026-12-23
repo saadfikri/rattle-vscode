@@ -6,6 +6,7 @@ import { runDoctor, dispose as disposeDoctor } from './doctor';
 import { createStatusBar, updateStatusBar, createRunButton, showRunButton, hideRunButton, dispose as disposeStatusBar } from './statusBar';
 import { RattleCodeLensProvider } from './codelens';
 import { RattleFormatter, dispose as disposeFormatter } from './formatter';
+import { startLspClient, stopLspClient, isLspActive } from './lspClient';
 import { isRattleLang } from './sanitize';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
@@ -37,13 +38,19 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     )
   );
 
+  // Language Server Protocol (rattle-lsp) — opt-in via rattle-mac.lsp.enabled
+  await startLspClient(context);
+
   // Formatter: rattle-fmt --stdin on Format Document / format-on-save
-  context.subscriptions.push(
-    vscode.languages.registerDocumentFormattingEditProvider(
-      { language: 'rattle' },
-      new RattleFormatter()
-    )
-  );
+  // Skip when LSP is active (the server provides formatting)
+  if (!isLspActive()) {
+    context.subscriptions.push(
+      vscode.languages.registerDocumentFormattingEditProvider(
+        { language: 'rattle' },
+        new RattleFormatter()
+      )
+    );
+  }
 
   // Diagnostics
   const diagnostics = createDiagnosticCollection();
@@ -66,8 +73,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   );
 
   // Validate on save (.rt and .antt files)
+  // Skip when LSP is active (the server publishes its own diagnostics)
   context.subscriptions.push(
     vscode.workspace.onDidSaveTextDocument((doc) => {
+      if (isLspActive()) { return; }
       if (!isRattleLang(doc.languageId)) { return; }
       const cfg = getConfig();
       if (cfg.validateOnSave && cfg.binaryPath) {
@@ -101,7 +110,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   );
 }
 
-export function deactivate(): void {
+export async function deactivate(): Promise<void> {
+  await stopLspClient();
   disposeDiagnostics();
   disposeRunner();
   disposeDoctor();
