@@ -1,8 +1,65 @@
 // Pure utility functions — no vscode dependency, fully testable.
 
+import * as os from 'os';
 import * as path from 'path';
 import * as fs from 'fs';
 import { execFileSync } from 'child_process';
+
+const IS_WIN = process.platform === 'win32';
+
+/**
+ * Cross-platform home directory.
+ */
+export function homeDir(): string {
+  return os.homedir();
+}
+
+/**
+ * Cross-platform binary lookup (like `which` on Unix, `where` on Windows).
+ * Returns the resolved path or null.
+ */
+export function whichBinary(name: string): string | null {
+  const cmd = IS_WIN ? 'where' : 'which';
+  try {
+    const result = execFileSync(cmd, [name], { encoding: 'utf-8', timeout: 3000 }) as string;
+    // `where` on Windows may return multiple lines; take the first
+    const resolved = result.trim().split(/\r?\n/)[0]?.trim() ?? '';
+    if (resolved && fs.existsSync(resolved)) {
+      return resolved;
+    }
+  } catch {
+    // not in PATH
+  }
+  return null;
+}
+
+/**
+ * Build platform-aware candidate paths for a binary.
+ * On Unix: ~/.local/bin, /usr/local/bin, /opt/homebrew/bin, /usr/bin
+ * On Windows: %LOCALAPPDATA%\Programs, %APPDATA%\Python\Scripts, %LOCALAPPDATA%\pipx\venvs
+ */
+export function binaryCandidates(binaryName: string): string[] {
+  const home = homeDir();
+
+  if (IS_WIN) {
+    const localAppData = process.env['LOCALAPPDATA'] || path.join(home, 'AppData', 'Local');
+    const appData = process.env['APPDATA'] || path.join(home, 'AppData', 'Roaming');
+    const exeName = binaryName.endsWith('.exe') ? binaryName : binaryName + '.exe';
+    return [
+      path.join(localAppData, 'Programs', 'Python', 'Scripts', exeName),
+      path.join(appData, 'Python', 'Scripts', exeName),
+      path.join(home, '.local', 'bin', exeName),
+      path.join(localAppData, 'pipx', 'venvs', binaryName, 'Scripts', exeName),
+    ];
+  }
+
+  return [
+    path.join(home, '.local', 'bin', binaryName),   // pipx (macOS/Linux)
+    '/usr/local/bin/' + binaryName,
+    '/opt/homebrew/bin/' + binaryName,               // macOS Homebrew
+    '/usr/bin/' + binaryName,
+  ];
+}
 
 /**
  * Remove ANSI escape sequences from text.
@@ -54,7 +111,7 @@ export function isMainFn(lineText: string): boolean {
 }
 
 /**
- * Locate the rattle-fmt binary.
+ * Locate the rattle-fmt binary (cross-platform).
  * fmtPathSetting: value of the rattle-mac.fmtPath user setting (may be empty).
  * Returns the absolute path or null if not found.
  */
@@ -63,26 +120,11 @@ export function detectFmtBinary(fmtPathSetting: string): string | null {
     return fmtPathSetting;
   }
 
-  const home = process.env['HOME'] || '';
-  const candidates = [
-    path.join(home, '.local', 'bin', 'rattle-fmt'),  // pipx (macOS/Linux)
-    '/usr/local/bin/rattle-fmt',
-    '/opt/homebrew/bin/rattle-fmt',
-    '/usr/bin/rattle-fmt',
-  ];
-  for (const p of candidates) {
-    if (p && fs.existsSync(p)) { return p; }
+  for (const p of binaryCandidates('rattle-fmt')) {
+    if (fs.existsSync(p)) { return p; }
   }
 
-  try {
-    const result = execFileSync('which', ['rattle-fmt'], { encoding: 'utf-8', timeout: 3000 }) as string;
-    const resolved = result.trim();
-    if (resolved && fs.existsSync(resolved)) { return resolved; }
-  } catch {
-    // not in PATH
-  }
-
-  return null;
+  return whichBinary('rattle-fmt');
 }
 
 /**

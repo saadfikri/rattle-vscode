@@ -1,8 +1,7 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
 import * as fs from 'fs';
-import { execFile } from 'child_process';
-import { validateBuildFlags } from './sanitize';
+import { validateBuildFlags, homeDir, whichBinary } from './sanitize';
 
 export interface RattleMacConfig {
   binaryPath: string | null;
@@ -25,6 +24,12 @@ export function getConfig(): RattleMacConfig {
   };
 }
 
+const IS_WIN = process.platform === 'win32';
+const BINARY_NAME = 'rattle-mac';
+const VALID_BASENAMES = IS_WIN
+  ? new Set(['rattle-mac.exe', 'rattle-mac'])
+  : new Set(['rattle-mac']);
+
 export async function detectBinary(): Promise<string | null> {
   cachedPath = undefined;
   const cfg = vscode.workspace.getConfiguration('rattle-mac');
@@ -33,38 +38,34 @@ export async function detectBinary(): Promise<string | null> {
   // 1. User-configured path (validate basename)
   if (configPath) {
     const base = path.basename(configPath);
-    if (base === 'rattle-mac' && fs.existsSync(configPath)) {
+    if (VALID_BASENAMES.has(base) && fs.existsSync(configPath)) {
       cachedPath = configPath;
       return cachedPath;
     }
   }
 
-  // 2. PATH lookup (async)
-  try {
-    const which = await execFileAsync('which', ['rattle-mac'], 5000);
-    const resolved = which.trim();
-    if (resolved && fs.existsSync(resolved)) {
-      cachedPath = resolved;
-      return cachedPath;
-    }
-  } catch {
-    // not in PATH
+  // 2. Default install location (~/.rattle-mac/bin/rattle-mac)
+  const home = homeDir();
+  const exeSuffix = IS_WIN ? '.exe' : '';
+  const defaultPath = path.join(home, '.rattle-mac', 'bin', BINARY_NAME + exeSuffix);
+  if (fs.existsSync(defaultPath)) {
+    cachedPath = defaultPath;
+    return cachedPath;
   }
 
-  // 3. Default install location
-  const home = process.env['HOME'];
-  if (home) {
-    const defaultPath = path.join(home, '.rattle-mac', 'bin', 'rattle-mac');
-    if (fs.existsSync(defaultPath)) {
-      cachedPath = defaultPath;
+  // 3. Platform-specific well-known paths
+  if (!IS_WIN) {
+    const brewPath = '/opt/homebrew/bin/rattle-mac';
+    if (fs.existsSync(brewPath)) {
+      cachedPath = brewPath;
       return cachedPath;
     }
   }
 
-  // 4. Homebrew
-  const brewPath = '/opt/homebrew/bin/rattle-mac';
-  if (fs.existsSync(brewPath)) {
-    cachedPath = brewPath;
+  // 4. PATH lookup (cross-platform)
+  const found = whichBinary(BINARY_NAME);
+  if (found) {
+    cachedPath = found;
     return cachedPath;
   }
 
@@ -74,15 +75,6 @@ export async function detectBinary(): Promise<string | null> {
 
 export function resetCache(): void {
   cachedPath = undefined;
-}
-
-function execFileAsync(cmd: string, args: string[], timeout: number): Promise<string> {
-  return new Promise((resolve, reject) => {
-    execFile(cmd, args, { timeout, encoding: 'utf-8' }, (err, stdout) => {
-      if (err) { reject(err); }
-      else { resolve(stdout); }
-    });
-  });
 }
 
 export function showNotFoundWarning(): void {

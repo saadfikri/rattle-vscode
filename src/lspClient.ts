@@ -1,12 +1,11 @@
 import * as vscode from 'vscode';
-import * as path from 'path';
 import * as fs from 'fs';
-import { execFileSync } from 'child_process';
 import {
   LanguageClient,
   LanguageClientOptions,
   ServerOptions,
 } from 'vscode-languageclient/node';
+import { binaryCandidates, whichBinary } from './sanitize';
 
 let client: LanguageClient | undefined;
 let _lspActive = false;
@@ -20,12 +19,12 @@ export function isLspActive(): boolean {
 }
 
 /**
- * Detect the rattle-lsp binary.
+ * Detect the rattle-lsp binary (cross-platform).
  *
  * Resolution order:
  *  1. User-configured `rattle-mac.lsp.path`
- *  2. `~/.local/bin/rattle-lsp`  (pipx default)
- *  3. `rattle-lsp` on PATH (via `which`)
+ *  2. Well-known install paths (pipx, /usr/local/bin, Homebrew, Windows AppData)
+ *  3. `rattle-lsp` on PATH
  */
 function detectLspBinary(): string | null {
   const cfg = vscode.workspace.getConfiguration('rattle-mac');
@@ -35,32 +34,13 @@ function detectLspBinary(): string | null {
     return userPath;
   }
 
-  const home = process.env['HOME'] || '';
-  const candidates = [
-    path.join(home, '.local', 'bin', 'rattle-lsp'),
-    '/usr/local/bin/rattle-lsp',
-    '/opt/homebrew/bin/rattle-lsp',
-  ];
-  for (const p of candidates) {
-    if (p && fs.existsSync(p)) {
+  for (const p of binaryCandidates('rattle-lsp')) {
+    if (fs.existsSync(p)) {
       return p;
     }
   }
 
-  try {
-    const result = execFileSync('which', ['rattle-lsp'], {
-      encoding: 'utf-8',
-      timeout: 3000,
-    }) as string;
-    const resolved = result.trim();
-    if (resolved && fs.existsSync(resolved)) {
-      return resolved;
-    }
-  } catch {
-    // not in PATH
-  }
-
-  return null;
+  return whichBinary('rattle-lsp');
 }
 
 /**
